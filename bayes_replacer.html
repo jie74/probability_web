@@ -151,6 +151,7 @@ tailwind.config = {
           <button onclick="loadPreset('spam')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-indigo-500 hover:text-indigo-600 transition-colors">📧 垃圾邮件</button>
           <button onclick="loadPreset('fraud')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-indigo-500 hover:text-indigo-600 transition-colors">💳 信用卡欺诈</button>
           <button onclick="loadPreset('rain')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-indigo-500 hover:text-indigo-600 transition-colors">🌧️ 下雨预测</button>
+          <button onclick="loadPreset('guangcai')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-indigo-500 hover:text-indigo-600 transition-colors" title="本土文化场景：以广州广彩瓷为例，依据纹饰证据反推其为清代真品的后验概率">🏺 广彩断代溯源</button>
         </div>
       </div>
 
@@ -318,6 +319,7 @@ tailwind.config = {
           <button onclick="loadTotalPreset('weather')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-emerald-500 hover:text-emerald-600 transition-colors">☂️ 天气与拿伞</button>
           <button onclick="loadTotalPreset('warehouse')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-emerald-500 hover:text-emerald-600 transition-colors">🏭 仓库进货</button>
           <button onclick="loadTotalPreset('signal')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-emerald-500 hover:text-emerald-600 transition-colors">📡 信号传输</button>
+          <button onclick="loadTotalPreset('guangcai')" class="px-3 py-1 text-xs bg-white border border-slate-300 text-slate-600 rounded-lg hover:border-emerald-500 hover:text-emerald-600 transition-colors" title="本土文化场景：广彩断代溯源，按年代划分完备事件组，求出现清代特定纹饰的总概率">🏺 广彩断代溯源</button>
         </div>
       </div>
 
@@ -512,7 +514,11 @@ var PRESETS = {
   disease: { A: '患病', notA: '健康', B: '阳性', notB: '阴性', prior: 0.01, tpr: 0.95, fpr: 0.05 },
   spam:    { A: '是垃圾邮件', notA: '正常邮件', B: '被标记', notB: '未标记', prior: 0.02, tpr: 0.90, fpr: 0.03 },
   fraud:   { A: '是欺诈', notA: '正常交易', B: '触发警报', notB: '未触发', prior: 0.005, tpr: 0.92, fpr: 0.04 },
-  rain:    { A: '明天下雨', notA: '不下雨', B: '今天阴天', notB: '今天晴朗', prior: 0.05, tpr: 0.80, fpr: 0.20 }
+  rain:    { A: '明天下雨', notA: '不下雨', B: '今天阴天', notB: '今天晴朗', prior: 0.05, tpr: 0.80, fpr: 0.20 },
+  // 本土文化场景：广彩断代溯源（广州织金彩瓷）。A＝待鉴定藏品是清代广彩真品，B＝器物出现清代特定纹饰。
+  // prior：据馆藏著录与流转记录，该类藏品为清代真品的先验概率；tpr：清代广彩使用该纹饰的比例；
+  // fpr：民国仿品及现代仿品模仿该纹饰的比例。后验 P(A|B) ≈ 52%，说明"有纹饰"远不等于"是清代真品"。
+  guangcai: { A: '是清代广彩', notA: '非清代广彩', B: '出现清代特定纹饰', notB: '无该纹饰', prior: 0.30, tpr: 0.90, fpr: 0.35 }
 };
 
 function getNames() {
@@ -762,7 +768,11 @@ var TOT_PRESETS = {
   email:     { A1: '工作邮件', A2: '广告邮件', A3: '垃圾邮件', B: '含链接', p1: 0.4, p2: 0.5, b1: 0.3, b2: 0.8, b3: 0.9 },
   weather:   { A1: '晴天', A2: '阴天', A3: '雨天', B: '出门拿伞', p1: 0.5, p2: 0.3, b1: 0.1, b2: 0.4, b3: 0.95 },
   warehouse: { A1: '仓库A', A2: '仓库B', A3: '仓库C', B: '次品', p1: 0.5, p2: 0.3, b1: 0.04, b2: 0.03, b3: 0.02 },
-  signal:    { A1: '发送0', A2: '发送1', A3: '发送2', B: '接收为信号0', p1: 0.4, p2: 0.35, b1: 0.9, b2: 0.1, b3: 0.05 }
+  signal:    { A1: '发送0', A2: '发送1', A3: '发送2', B: '接收为信号0', p1: 0.4, p2: 0.35, b1: 0.9, b2: 0.1, b3: 0.05 },
+  // 本土文化场景：广彩断代溯源。完备事件组按年代划分：清代广彩 / 民国广彩 / 当代仿古广彩，互斥且覆盖全部可能。
+  // p1/p2：馆藏这类待鉴定藏品中各年代器物的占比（p3 自动补齐）；b1～b3：各年代广彩出现"清代特定纹饰"的概率
+  // （清代本朝纹饰最常见，民国及当代仿古均在模仿但比例递减）。P(B) = 0.3×0.9 + 0.2×0.6 + 0.5×0.35 ≈ 56.5%。
+  guangcai:  { A1: '清代广彩', A2: '民国广彩', A3: '当代仿古广彩', B: '出现清代特定纹饰', p1: 0.3, p2: 0.2, b1: 0.9, b2: 0.6, b3: 0.35 }
 };
 
 function getTotalNames() {
